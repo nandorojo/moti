@@ -1,5 +1,5 @@
 export { default as motify } from './motify'
-export { AnimatePresence } from 'framer-motion'
+export { AnimatePresence, useIsPresent } from 'framer-motion'
 
 export * from './types'
 export { default as useAnimationState } from './use-animator'
