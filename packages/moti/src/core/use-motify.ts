@@ -3,7 +3,6 @@ import type {
   usePresence as useFramerPresence,
 } from 'framer-motion'
 import { useEffect, useMemo } from 'react'
-import type { TransformsStyle } from 'react-native'
 import {
   useAnimatedStyle,
   useSharedValue,
@@ -50,7 +49,7 @@ const debug = (...args: any[]) => {
 
 const isColor = (styleKey: string) => {
   'worklet'
-  const keys = {
+  const keys: Record<string, boolean> = {
     backgroundColor: true,
     borderBottomColor: true,
     borderLeftColor: true,
@@ -66,10 +65,24 @@ const isColor = (styleKey: string) => {
   return Boolean(keys[styleKey])
 }
 
-const isTransform = (styleKey: string) => {
+const hasInlineOnDidAnimate = (
+  value: any
+): value is {
+  value: any
+  onDidAnimate: InlineOnDidAnimate<any>
+} => {
+  'worklet'
+
+  return typeof value === 'object' && value !== null && 'onDidAnimate' in value
+}
+
+const isTransform = (
+  styleKey: string
+): styleKey is string & keyof Transforms => {
   'worklet'
 
   const transforms: Record<keyof Transforms, true> = {
+    matrix: true,
     perspective: true,
     rotate: true,
     rotateX: true,
@@ -78,13 +91,14 @@ const isTransform = (styleKey: string) => {
     scale: true,
     scaleX: true,
     scaleY: true,
+    translate: true,
     translateX: true,
     translateY: true,
     skewX: true,
     skewY: true,
   }
 
-  return Boolean(transforms[styleKey])
+  return Boolean(transforms[styleKey as keyof Transforms])
 }
 
 function animationDelay<Animate>(
@@ -110,14 +124,14 @@ function animationDelay<Animate>(
 const withSpringConfigKeys: (keyof WithSpringConfig)[] = [
   'stiffness',
   'overshootClamping',
-  'restDisplacementThreshold',
-  'restSpeedThreshold',
+  'energyThreshold',
   'velocity',
   'reduceMotion',
   'mass',
   'damping',
   'duration',
   'dampingRatio',
+  'clamp',
 ]
 
 function animationConfig<Animate>(
@@ -133,7 +147,8 @@ function animationConfig<Animate>(
   let animationType: Required<TransitionConfig>['type'] = 'spring'
   if (isColor(key) || key === 'opacity') animationType = 'timing'
 
-  const styleSpecificTransition = transition?.[key as any]
+  const styleSpecificTransition =
+    transition?.[key as keyof MotiTransition<Animate>]
 
   // say that we're looking at `width`
   // first, check if we have transition.width.type
@@ -165,7 +180,7 @@ function animationConfig<Animate>(
 
   // debug({ loop, key, repeatCount, animationType })
 
-  let config = {}
+  let config: any = {}
   let reduceMotion = ReduceMotion.System
   // so sad, but fix it later :(
   let animation = (...props: any): any => props
@@ -198,10 +213,15 @@ function animationConfig<Animate>(
     animation = withSpring
     config = {} as WithSpringConfig
     for (const configKey of withSpringConfigKeys) {
-      const styleSpecificConfig = transition?.[key]?.[configKey]
-      const transitionConfigForKey = transition?.[configKey]
+      const styleSpecificConfig = (
+        transition?.[key] as WithSpringConfig | undefined
+      )?.[configKey]
+      const transitionConfigForKey = (
+        transition as WithSpringConfig | undefined
+      )?.[configKey]
       if (configKey === 'reduceMotion') {
-        reduceMotion = transitionConfigForKey || styleSpecificConfig
+        reduceMotion = (transitionConfigForKey ||
+          styleSpecificConfig) as ReduceMotion
       }
       if (styleSpecificConfig != null) {
         config[configKey] = styleSpecificConfig
@@ -212,24 +232,32 @@ function animationConfig<Animate>(
   } else if (animationType === 'decay') {
     animation = withDecay
     config = {}
-    const configKeys: (keyof WithDecayConfig)[] = [
-      'clamp',
-      'velocity',
-      'deceleration',
-      'velocityFactor',
-      'reduceMotion',
-      'velocityFactor',
-    ]
-    for (const configKey of configKeys) {
-      const styleSpecificConfig = transition?.[key]?.[configKey]
-      const transitionConfigForKey = transition?.[configKey]
-      if (configKey === 'reduceMotion') {
-        reduceMotion = transitionConfigForKey || styleSpecificConfig
-      }
-      if (styleSpecificConfig != null) {
-        config[configKey] = styleSpecificConfig
-      } else if (transitionConfigForKey != null) {
-        config[configKey] = transitionConfigForKey
+    if (transition) {
+      const configKeys: (keyof WithDecayConfig)[] = [
+        'clamp',
+        'velocity',
+        'deceleration',
+        'velocityFactor',
+        'reduceMotion',
+        'rubberBandEffect',
+        'rubberBandFactor' as keyof WithDecayConfig,
+      ]
+      for (const configKey of configKeys) {
+        const styleSpecificConfig = (
+          transition[key] as WithDecayConfig | undefined
+        )?.[configKey]
+        const transitionConfigForKey = (
+          transition as WithDecayConfig | undefined
+        )?.[configKey]
+        if (configKey === 'reduceMotion') {
+          reduceMotion = (transitionConfigForKey ||
+            styleSpecificConfig) as ReduceMotion
+        }
+        if (styleSpecificConfig != null) {
+          config[configKey] = styleSpecificConfig
+        } else if (transitionConfigForKey != null) {
+          config[configKey] = transitionConfigForKey
+        }
       }
     }
   } else if (animationType === 'no-animation') {
@@ -384,14 +412,15 @@ export function useMotify<Animate>({
   )
 
   const style = useAnimatedStyle(() => {
-    const final = {
-      // initializing here fixes reanimated object.__defineProperty bug(?)
-      transform: [] as TransformsStyle['transform'],
+    const final: Record<string, any> & {
+      transform: Transforms[]
+    } = {
+      transform: [],
     }
+
     const variantStyle: Animate & WithTransition = state?.__state?.value || {}
 
     let animateStyle: Animate
-
     if (animateProp && 'value' in animateProp) {
       animateStyle = (animateProp.value || {}) as Animate
     } else {
@@ -408,7 +437,7 @@ export function useMotify<Animate>({
 
     const isExiting = !isPresent && hasExitStyle
 
-    let mergedStyles: Animate = {} as Animate
+    let mergedStyles: Record<string, any> = {}
     if (stylePriority === 'state') {
       mergedStyles = Object.assign({}, animateStyle, variantStyle)
     } else {
@@ -420,13 +449,13 @@ export function useMotify<Animate>({
       !disableInitialAnimation &&
       Object.keys(initialStyle).length
     ) {
-      mergedStyles = initialStyle as Animate
+      mergedStyles = initialStyle
     } else {
       mergedStyles = Object.assign({}, initialStyle, mergedStyles)
     }
 
     if (isExiting && exitStyle) {
-      mergedStyles = Object.assign({}, exitStyle) as any
+      mergedStyles = Object.assign({}, exitStyle)
     }
 
     const exitingStyleProps: Record<string, boolean> = {}
@@ -449,7 +478,7 @@ export function useMotify<Animate>({
     })
 
     // allow shared values as transitions
-    let transition: MotiTransition<Animate> | undefined
+    let transition: MotiTransition | undefined
     if (transitionProp && 'value' in transitionProp) {
       transition = transitionProp.value
     } else {
@@ -462,7 +491,7 @@ export function useMotify<Animate>({
     }
 
     if (isExiting && exitTransitionProp) {
-      let exitTransition: MotiTransition<Animate> | undefined
+      let exitTransition: MotiTransition | undefined
       if (exitTransitionProp && 'value' in exitTransitionProp) {
         exitTransition = exitTransitionProp.value
       } else if (typeof exitTransitionProp == 'function') {
@@ -475,12 +504,11 @@ export function useMotify<Animate>({
     }
 
     // need to use forEach to work with Hermes...https://github.com/nandorojo/moti/issues/214#issuecomment-1399055535
-    Object.keys(mergedStyles as any).forEach((key) => {
+    Object.keys(mergedStyles).forEach((key) => {
       let value = mergedStyles[key]
 
       let inlineOnDidAnimate: InlineOnDidAnimate<any> | undefined
-
-      if (typeof value === 'object' && value && 'onDidAnimate' in value) {
+      if (hasInlineOnDidAnimate(value)) {
         inlineOnDidAnimate = value.onDidAnimate
         value = value.value
       }
@@ -545,8 +573,9 @@ export function useMotify<Animate>({
           )
         } else {
           value.forEach((transformObject) => {
-            final['transform'] = final['transform'] || []
-            const transformKey = Object.keys(transformObject)[0]
+            const transformKey = Object.keys(
+              transformObject
+            )[0] as keyof Transforms
             const transformValue = transformObject[transformKey]
             const transform = {} as any
 
@@ -579,7 +608,7 @@ export function useMotify<Animate>({
                 delayMs = transition?.[transformKey]?.delay
               }
 
-              let configKey = transformKey
+              let configKey: string = transformKey
               if (
                 transition &&
                 'transform' in transition &&
@@ -617,11 +646,8 @@ export function useMotify<Animate>({
               }
             }
 
-            if (
-              Object.keys(transform).length &&
-              Array.isArray(final['transform'])
-            ) {
-              final['transform'].push(transform)
+            if (Object.keys(transform).length) {
+              final.transform.push(transform)
             }
           })
         }
@@ -636,44 +662,32 @@ export function useMotify<Animate>({
           animation,
           callback
         )
-        let finalValue = withSequence(...sequence)
-        if (shouldRepeat) {
-          finalValue = withRepeat(
-            finalValue,
-            repeatCount,
-            repeatReverse,
-            undefined,
-            reduceMotion
-          )
-        }
-
-        if (isTransform(key)) {
-          // we have a sequence of transforms
-          final['transform'] = final['transform'] || []
-
-          if (sequence.length) {
-            const transform = {}
-
-            transform[key] = finalValue
-
-            // @ts-expect-error transform had the wrong type
-            final['transform'].push(transform)
+        if (sequence.length) {
+          let finalValue = withSequence(...sequence)
+          if (shouldRepeat) {
+            finalValue = withRepeat(
+              finalValue,
+              repeatCount,
+              repeatReverse,
+              undefined,
+              reduceMotion
+            )
           }
-        } else {
-          // we have a normal sequence of items
-          // shadows not supported
-          if (sequence.length) {
+
+          if (isTransform(key)) {
+            // we have a sequence of transforms
+            const transform = {} as Transforms
+            transform[key] = finalValue
+            final.transform.push(transform)
+          } else {
+            // we have a normal sequence of items
+            // shadows not supported
             final[key] = finalValue
           }
         }
       } else if (isTransform(key)) {
-        final['transform'] = final['transform'] || []
+        const transform = {} as Transforms
 
-        if (transition?.[key]?.delay != null) {
-          delayMs = transition?.[key]?.delay
-        }
-
-        const transform = {}
         let finalValue = animation(value, config, callback)
         if (shouldRepeat) {
           finalValue = withRepeat(
@@ -684,20 +698,22 @@ export function useMotify<Animate>({
             reduceMotion
           )
         }
+        if (transition?.[key]?.delay != null) {
+          delayMs = transition[key].delay
+        }
         if (delayMs != null) {
           transform[key] = withDelay(delayMs, finalValue, reduceMotion)
         } else {
           transform[key] = finalValue
         }
 
-        // @ts-expect-error transform had the wrong type
-        final['transform'].push(transform)
+        final.transform.push(transform)
       } else if (typeof value === 'object') {
         // shadows
         final[key] = {}
-        for (const innerStyleKey in value || {}) {
-          let finalValue = animation(value, config, callback)
 
+        for (const innerStyleKey in value) {
+          let finalValue = animation(value[innerStyleKey], config, callback)
           if (shouldRepeat) {
             finalValue = withRepeat(
               finalValue,
@@ -738,12 +754,11 @@ export function useMotify<Animate>({
       }
     })
 
-    if (!final.transform?.length) {
-      delete final.transform
+    if (!final.transform.length) {
+      final.transform = undefined!
     }
 
     return final
-    // @ts-ignore complex union lol...
   }, [
     animateProp,
     custom,

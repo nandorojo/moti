@@ -1,10 +1,11 @@
 import { useMemo, ReactNode, forwardRef } from 'react'
 import { Pressable } from 'react-native'
-import type { View } from 'react-native'
+import type { HostInstance } from 'react-native'
 import {
   useSharedValue,
   runOnJS,
   useDerivedValue,
+  SharedValue,
 } from 'react-native-reanimated'
 
 import { View as MotiView } from '../../components/view'
@@ -16,7 +17,7 @@ import {
 import { Hoverable } from './hoverable'
 import type { MotiPressableInteractionState, MotiPressableProps } from './types'
 
-export const MotiPressable = forwardRef<View, MotiPressableProps>(
+export const MotiPressable = forwardRef<HostInstance, MotiPressableProps>(
   function MotiPressable(props, ref) {
     const {
       animate,
@@ -247,7 +248,7 @@ To silence this warning without solving the actual issue, you can use the danger
             containers: {
               ...context?.containers,
               [INTERACTION_CONTAINER_ID]: interaction,
-            },
+            } as Record<string, SharedValue<MotiPressableInteractionState>>,
           }
           if (id) {
             interactions.containers[id] = interaction
