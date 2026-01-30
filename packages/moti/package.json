@@ -73,7 +73,8 @@
     "prepublishOnly": "expo-module prepublishOnly"
   },
   "peerDependencies": {
-    "react-native-reanimated": "*"
+    "react-native-reanimated": "*",
+    "react-native-safe-area-context": "*"
   },
   "devDependencies": {
     "@react-navigation/native": "^6.1.18",
