@@ -78,7 +78,21 @@
     "prepublishOnly": "expo-module prepublishOnly"
   },
   "peerDependencies": {
-    "react-native-reanimated": "*"
+    "expo-linear-gradient": "*",
+    "react-native-linear-gradient": "*",
+    "react-native-reanimated": "*",
+    "react-native-safe-area-context": "*"
+  },
+  "peerDependenciesMeta": {
+    "expo-linear-gradient": {
+      "optional": true
+    },
+    "react-native-linear-gradient": {
+      "optional": true
+    },
+    "react-native-safe-area-context": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@react-navigation/native": "^6.1.18",

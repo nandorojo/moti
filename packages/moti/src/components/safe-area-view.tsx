@@ -1,5 +1,18 @@
-import { SafeAreaView as RSafeAreaView } from 'react-native'
+import { ViewStyle } from 'react-native'
+
+let SafeAreaViewComponent: any
+
+try {
+  // Prefer react-native-safe-area-context (required for RN 0.81+)
+  SafeAreaViewComponent =
+    require('react-native-safe-area-context').SafeAreaView
+} catch {
+  // Fallback to react-native's SafeAreaView (deprecated in RN 0.81)
+  SafeAreaViewComponent = require('react-native').SafeAreaView
+}
 
 import { motify } from '../core'
 
-export const SafeAreaView = motify(RSafeAreaView)()
+export const SafeAreaView = motify<any, any, ViewStyle>(
+  SafeAreaViewComponent
+)()

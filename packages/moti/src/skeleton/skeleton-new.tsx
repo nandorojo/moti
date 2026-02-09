@@ -1,5 +1,5 @@
 import React, { createContext, useContext } from 'react'
-import { View, StyleSheet } from 'react-native'
+import { View, StyleSheet, ColorValue } from 'react-native'
 import {
   useAnimatedStyle,
   useDerivedValue,
@@ -109,7 +109,7 @@ const AnimatedGradient = React.memo(
     measuredWidthSv,
     Gradient,
   }: {
-    colors: string[]
+    colors: readonly ColorValue[]
     backgroundSize: number
     transition?: MotiTransitionProp
     show: boolean
