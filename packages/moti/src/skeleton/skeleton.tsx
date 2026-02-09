@@ -166,6 +166,8 @@ const AnimatedGradient = React.memo(
           }}
         >
           <LinearGradient
+            // expo-linear-gradient types colors as string[], but ColorValue is
+            // compatible at runtime. Cast is needed for the third-party type.
             colors={colors as string[]}
             start={{
               x: 0.1,

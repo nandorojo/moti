@@ -1,6 +1,7 @@
+import type { ComponentType } from 'react'
 import { ViewStyle } from 'react-native'
 
-let SafeAreaViewComponent: any
+let SafeAreaViewComponent: ComponentType<any>
 
 try {
   // Prefer react-native-safe-area-context (required for RN 0.81+)
@@ -13,6 +14,8 @@ try {
 
 import { motify } from '../core'
 
-export const SafeAreaView = motify<any, any, ViewStyle>(
-  SafeAreaViewComponent
-)()
+export const SafeAreaView = motify<
+  React.ComponentProps<typeof SafeAreaViewComponent>,
+  any,
+  ViewStyle
+>(SafeAreaViewComponent)()
