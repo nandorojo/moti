@@ -47,6 +47,29 @@ export type TransitionConfigWithoutRepeats = (
   | { type: 'no-animation' }
 ) & {
   delay?: number
+  /**
+   * Clamp the animated value between `min` and `max`.
+   *
+   * Uses Reanimated 4's `withClamp` modifier under the hood.
+   *
+   * ```tsx
+   * <MotiView
+   *   animate={{ translateX: 100 }}
+   *   transition={{
+   *     type: 'spring',
+   *     clampMin: 0,
+   *     clampMax: 200,
+   *   }}
+   * />
+   * ```
+   */
+  clampMin?: number
+  /**
+   * Clamp the animated value between `min` and `max`.
+   *
+   * Uses Reanimated 4's `withClamp` modifier under the hood.
+   */
+  clampMax?: number
 }
 
 export type TransitionConfig = TransitionConfigWithoutRepeats & {

@@ -55,9 +55,11 @@ jest.mock('react-native-reanimated', () => {
     withDelay: (_delay: number, anim: any) => anim,
     withRepeat: ID,
     withSequence: (...args: any[]) => args[0] ?? 0,
+    withClamp: (_clampConfig: any, anim: any) => anim,
     cancelAnimation: NOOP,
     runOnJS: ID,
     runOnUI: ID,
+    useReducedMotion: () => false,
     processColor,
     ReduceMotion,
     Easing: {

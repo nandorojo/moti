@@ -13,6 +13,7 @@ import {
   withDelay,
   withRepeat,
   withSequence,
+  withClamp,
   runOnJS,
   ReduceMotion,
 } from 'react-native-reanimated'
@@ -238,6 +239,13 @@ function animationConfig<Animate>(
     repeatCount = 0
   }
 
+  // extract clamp config for withClamp (Reanimated 4)
+  const clampMin =
+    styleSpecificTransition?.clampMin ?? transition?.clampMin
+  const clampMax =
+    styleSpecificTransition?.clampMax ?? transition?.clampMax
+  const shouldClamp = clampMin != null || clampMax != null
+
   return {
     animation,
     config,
@@ -245,6 +253,9 @@ function animationConfig<Animate>(
     repeatReverse,
     repeatCount,
     shouldRepeat: !!repeatCount,
+    shouldClamp,
+    clampMin,
+    clampMax,
   }
 }
 
@@ -492,6 +503,9 @@ export function useMotify<Animate>({
         shouldRepeat,
         repeatCount,
         repeatReverse,
+        shouldClamp,
+        clampMin,
+        clampMax,
       } = animationConfig(key, transition)
 
       const callback: (
@@ -594,9 +608,18 @@ export function useMotify<Animate>({
                 shouldRepeat,
                 repeatCount,
                 repeatReverse,
+                shouldClamp: transformShouldClamp,
+                clampMin: transformClampMin,
+                clampMax: transformClampMax,
               } = animationConfig(configKey, transition)
 
               let finalValue = animation(transformValue, config, callback)
+              if (transformShouldClamp) {
+                finalValue = withClamp(
+                  { min: transformClampMin, max: transformClampMax },
+                  finalValue
+                )
+              }
               if (shouldRepeat) {
                 finalValue = withRepeat(
                   finalValue,
@@ -675,6 +698,12 @@ export function useMotify<Animate>({
 
         const transform = {}
         let finalValue = animation(value, config, callback)
+        if (shouldClamp) {
+          finalValue = withClamp(
+            { min: clampMin, max: clampMax },
+            finalValue
+          )
+        }
         if (shouldRepeat) {
           finalValue = withRepeat(
             finalValue,
@@ -720,6 +749,12 @@ export function useMotify<Animate>({
         }
       } else {
         let finalValue = animation(value, config, callback)
+        if (shouldClamp) {
+          finalValue = withClamp(
+            { min: clampMin, max: clampMax },
+            finalValue
+          )
+        }
         if (shouldRepeat) {
           finalValue = withRepeat(
             finalValue,

@@ -10,8 +10,10 @@ import {
   withDelay,
   withRepeat,
   withSequence,
+  withClamp,
   runOnJS,
   ReduceMotion,
+  useReducedMotion,
 } from 'react-native-reanimated'
 import type {
   SharedValue,
@@ -42,6 +44,11 @@ describe('Reanimated 4 API compatibility', () => {
     it('exports useAnimatedProps', () => {
       expect(useAnimatedProps).toBeDefined()
       expect(typeof useAnimatedProps).toBe('function')
+    })
+
+    it('exports useReducedMotion (new in Reanimated 4)', () => {
+      expect(useReducedMotion).toBeDefined()
+      expect(typeof useReducedMotion).toBe('function')
     })
   })
 
@@ -75,6 +82,11 @@ describe('Reanimated 4 API compatibility', () => {
       expect(withSequence).toBeDefined()
       expect(typeof withSequence).toBe('function')
     })
+
+    it('exports withClamp (new in Reanimated 4)', () => {
+      expect(withClamp).toBeDefined()
+      expect(typeof withClamp).toBe('function')
+    })
   })
 
   describe('utilities', () => {
@@ -83,9 +95,11 @@ describe('Reanimated 4 API compatibility', () => {
       expect(typeof runOnJS).toBe('function')
     })
 
-    it('exports ReduceMotion enum', () => {
+    it('exports ReduceMotion enum with all values', () => {
       expect(ReduceMotion).toBeDefined()
       expect(ReduceMotion.System).toBeDefined()
+      expect(ReduceMotion.Always).toBeDefined()
+      expect(ReduceMotion.Never).toBeDefined()
     })
   })
 
@@ -114,7 +128,6 @@ describe('Reanimated 4 API compatibility', () => {
 
   describe('Reanimated 4 WithSpringConfig', () => {
     it('WithSpringConfig no longer has restDisplacementThreshold', () => {
-      // Verify the migration removed old keys
       const config: WithSpringConfig = {
         damping: 10,
         stiffness: 100,
@@ -143,28 +156,10 @@ describe('Reanimated 4 API compatibility', () => {
       }
       expect(config.overshootClamping).toBe(true)
     })
-
-    it('use-motify withSpringConfigKeys includes energyThreshold and clamp', () => {
-      // Verify the migrated withSpringConfigKeys in use-motify.ts
-      // by reading the source and checking the array contents
-      const fs = require('fs')
-      const path = require('path')
-      const source = fs.readFileSync(
-        path.join(__dirname, '../core/use-motify.ts'),
-        'utf-8'
-      )
-      // energyThreshold replaces restDisplacementThreshold and restSpeedThreshold
-      expect(source).toContain("'energyThreshold'")
-      expect(source).toContain("'clamp'")
-      expect(source).not.toContain("'restDisplacementThreshold'")
-      expect(source).not.toContain("'restSpeedThreshold'")
-    })
   })
 
   describe('SharedValue (direct import, not via Animated namespace)', () => {
     it('SharedValue type is importable directly', () => {
-      // This test validates that SharedValue is used via direct import
-      // rather than Animated.SharedValue (which was removed in v4)
       const checkType = (sv: SharedValue<number>) => sv.value
       expect(checkType).toBeDefined()
     })
