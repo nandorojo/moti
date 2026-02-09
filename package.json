@@ -74,9 +74,6 @@
   },
   "devDependencies": {
     "@babel/helper-string-parser": "^7.22.5",
-    "@babel/plugin-transform-class-properties": "^7.28.6",
-    "@babel/plugin-transform-private-methods": "^7.28.6",
-    "@babel/plugin-transform-private-property-in-object": "^7.28.6",
     "@commitlint/config-conventional": "^11.0.0",
     "@manypkg/cli": "^0.17.0",
     "@testing-library/react-native": "12.4.3",
