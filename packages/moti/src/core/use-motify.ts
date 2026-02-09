@@ -145,7 +145,7 @@ function animationConfig<Animate>(
   let animationType: Required<TransitionConfig>['type'] = 'spring'
   if (isColor(key) || key === 'opacity') animationType = 'timing'
 
-  const styleSpecificTransition = transition?.[key as any]
+  const styleSpecificTransition = (transition as any)?.[key]
 
   // say that we're looking at `width`
   // first, check if we have transition.width.type
@@ -177,7 +177,7 @@ function animationConfig<Animate>(
 
   // debug({ loop, key, repeatCount, animationType })
 
-  let config = {}
+  let config: Record<string, any> = {}
   let reduceMotion = ReduceMotion.System
   // so sad, but fix it later :(
   let animation = (...props: any): any => props
@@ -208,10 +208,10 @@ function animationConfig<Animate>(
     animation = withTiming
   } else if (animationType === 'spring') {
     animation = withSpring
-    config = {} as WithSpringConfig
+    config = {} as Record<string, any>
     for (const configKey of withSpringConfigKeys) {
-      const styleSpecificConfig = transition?.[key]?.[configKey]
-      const transitionConfigForKey = transition?.[configKey]
+      const styleSpecificConfig = (transition as any)?.[key]?.[configKey]
+      const transitionConfigForKey = (transition as any)?.[configKey]
       if (configKey === 'reduceMotion') {
         reduceMotion = transitionConfigForKey || styleSpecificConfig
       }
@@ -233,8 +233,8 @@ function animationConfig<Animate>(
       'rubberBandEffect',
     ]
     for (const configKey of configKeys) {
-      const styleSpecificConfig = transition?.[key]?.[configKey]
-      const transitionConfigForKey = transition?.[configKey]
+      const styleSpecificConfig = (transition as any)?.[key]?.[configKey]
+      const transitionConfigForKey = (transition as any)?.[configKey]
       if (configKey === 'reduceMotion') {
         reduceMotion = transitionConfigForKey || styleSpecificConfig
       }
@@ -497,7 +497,7 @@ export function useMotify<Animate>({
 
     // need to use forEach to work with Hermes...https://github.com/nandorojo/moti/issues/214#issuecomment-1399055535
     Object.keys(mergedStyles as any).forEach((key) => {
-      let value = mergedStyles[key]
+      let value = (mergedStyles as any)[key]
 
       let inlineOnDidAnimate: InlineOnDidAnimate<any> | undefined
 
@@ -599,8 +599,8 @@ export function useMotify<Animate>({
                 transform[transformKey] = finalValue
               }
             } else {
-              if (transition?.[transformKey]?.delay != null) {
-                delayMs = transition?.[transformKey]?.delay
+              if ((transition as any)?.[transformKey]?.delay != null) {
+                delayMs = (transition as any)?.[transformKey]?.delay
               }
 
               let configKey = transformKey
@@ -685,7 +685,7 @@ export function useMotify<Animate>({
           final['transform'] = final['transform'] || []
 
           if (sequence.length) {
-            const transform = {}
+            const transform: Record<string, any> = {}
 
             transform[key] = finalValue
 
@@ -702,11 +702,11 @@ export function useMotify<Animate>({
       } else if (isTransform(key)) {
         final['transform'] = final['transform'] || []
 
-        if (transition?.[key]?.delay != null) {
-          delayMs = transition?.[key]?.delay
+        if ((transition as any)?.[key]?.delay != null) {
+          delayMs = (transition as any)?.[key]?.delay
         }
 
-        const transform = {}
+        const transform: Record<string, any> = {}
         let finalValue = animation(value, config, callback)
         if (shouldClamp) {
           finalValue = withClamp(

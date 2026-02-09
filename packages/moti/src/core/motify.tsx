@@ -9,7 +9,6 @@ import type { ImageStyle, TextStyle, ViewStyle } from 'react-native'
 import Animated, {
   BaseAnimationBuilder,
   EntryExitAnimationFunction,
-  Keyframe,
   LayoutAnimationFunction,
 } from 'react-native-reanimated'
 

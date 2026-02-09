@@ -42,7 +42,7 @@
       "/__tests__/setup\\.ts$"
     ],
     "transformIgnorePatterns": [
-      "node_modules/(?!(react-native|@react-native|react-native-reanimated|@testing-library/react-native)/)"
+      "node_modules/(?!(react-native|@react-native|react-native-reanimated|@testing-library/react-native|framer-motion)/)"
     ]
   },
   "eslintConfig": {
@@ -81,6 +81,7 @@
     "@manypkg/cli": "^0.17.0",
     "@testing-library/react-native": "12.4.3",
     "@types/jest": "^29.5.0",
+    "@types/react": "~19.1.0",
     "@typescript-eslint/eslint-plugin": "^4.14.1",
     "@typescript-eslint/parser": "^4.14.1",
     "auto": "^10.13.3",
@@ -93,9 +94,9 @@
     "lerna": "^3.22.1",
     "metro-react-native-babel-preset": "^0.77.0",
     "prettier": "^2.2.1",
-    "react": "18.2.0",
-    "react-native": "^0.74.1",
-    "typescript": "^5.2.0"
+    "react": "19.1.0",
+    "react-native": "^0.81.0",
+    "typescript": "^5.8.0"
   },
   "author": "Fernando Rojo <frojo@sas.upenn.edu>",
   "auto": {

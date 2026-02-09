@@ -92,13 +92,12 @@
     }
   },
   "devDependencies": {
-    "@react-navigation/native": "^6.1.18",
-    "expo-linear-gradient": "^10.0.3",
-    "expo-module-scripts": "^3.4.1",
-    "react-native-linear-gradient": "^2.6.2",
+    "expo-linear-gradient": "~15.0.0",
+    "expo-module-scripts": "^5.0.0",
+    "react-native-linear-gradient": "^2.8.0",
     "react-native-reanimated": "^4.0.0",
     "react-native-safe-area-context": "^5.0.0",
-    "typescript": "^5.2.0"
+    "typescript": "^5.8.0"
   },
   "react-native-builder-bob": {
     "source": "src",
@@ -116,6 +115,6 @@
   },
   "gitHead": "36d489545d0a4e3b83af8650bdb9881a251fa777",
   "dependencies": {
-    "framer-motion": "^6.5.1"
+    "framer-motion": "^12.0.0"
   }
 }
