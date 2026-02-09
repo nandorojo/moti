@@ -143,6 +143,22 @@ describe('Reanimated 4 API compatibility', () => {
       }
       expect(config.overshootClamping).toBe(true)
     })
+
+    it('use-motify withSpringConfigKeys includes energyThreshold and clamp', () => {
+      // Verify the migrated withSpringConfigKeys in use-motify.ts
+      // by reading the source and checking the array contents
+      const fs = require('fs')
+      const path = require('path')
+      const source = fs.readFileSync(
+        path.join(__dirname, '../core/use-motify.ts'),
+        'utf-8'
+      )
+      // energyThreshold replaces restDisplacementThreshold and restSpeedThreshold
+      expect(source).toContain("'energyThreshold'")
+      expect(source).toContain("'clamp'")
+      expect(source).not.toContain("'restDisplacementThreshold'")
+      expect(source).not.toContain("'restSpeedThreshold'")
+    })
   })
 
   describe('SharedValue (direct import, not via Animated namespace)', () => {

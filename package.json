@@ -42,7 +42,7 @@
       "/__tests__/setup\\.ts$"
     ],
     "transformIgnorePatterns": [
-      "node_modules/(?!(react-native|@react-native|react-native-reanimated|@testing-library)/)"
+      "node_modules/(?!(react-native|@react-native|react-native-reanimated|@testing-library/react-native)/)"
     ]
   },
   "eslintConfig": {

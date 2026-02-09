@@ -13,6 +13,9 @@ jest.mock('react-native-reanimated', () => {
     Never: 'never',
   }
 
+  // useSharedValue mock preserves mutable .value semantics for testing.
+  // Note: This simplified mock does not trigger Reanimated's UI-thread
+  // reactivity, but is sufficient for unit testing component behavior.
   const useSharedValue = (init: any) => {
     const ref = { value: init }
     return ref
