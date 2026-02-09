@@ -80,7 +80,7 @@
   "peerDependencies": {
     "expo-linear-gradient": "*",
     "react-native-linear-gradient": "*",
-    "react-native-reanimated": "*",
+    "react-native-reanimated": ">=4.0.0",
     "react-native-safe-area-context": "*"
   },
   "peerDependenciesMeta": {
@@ -88,9 +88,6 @@
       "optional": true
     },
     "react-native-linear-gradient": {
-      "optional": true
-    },
-    "react-native-safe-area-context": {
       "optional": true
     }
   },
@@ -100,6 +97,7 @@
     "expo-module-scripts": "^3.4.1",
     "react-native-linear-gradient": "^2.6.2",
     "react-native-reanimated": "^4.0.0",
+    "react-native-safe-area-context": "^5.0.0",
     "typescript": "^5.2.0"
   },
   "react-native-builder-bob": {
