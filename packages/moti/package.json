@@ -1,6 +1,6 @@
 {
   "name": "moti",
-  "description": "The universal React Native animation library, powered by Reanimated 3. 🦉",
+  "description": "The universal React Native animation library, powered by Reanimated 4. 🦉",
   "version": "0.30.0",
   "keywords": [
     "react-native",
@@ -80,7 +80,7 @@
     "expo-linear-gradient": "^10.0.3",
     "expo-module-scripts": "^3.4.1",
     "react-native-linear-gradient": "^2.6.2",
-    "react-native-reanimated": "3.11.0",
+    "react-native-reanimated": "^4.0.0",
     "typescript": "^5.2.0"
   },
   "react-native-builder-bob": {
