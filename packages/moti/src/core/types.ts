@@ -28,7 +28,7 @@ export type TransitionConfigWithoutRepeats = (
 ) & {
   delay?: number
   /**
-   * Clamp the animated value between `min` and `max`.
+   * Set the minimum bound for the animated value.
    *
    * Uses Reanimated 4's `withClamp` modifier under the hood.
    *
@@ -45,9 +45,10 @@ export type TransitionConfigWithoutRepeats = (
    */
   clampMin?: number
   /**
-   * Clamp the animated value between `min` and `max`.
+   * Set the maximum bound for the animated value.
    *
    * Uses Reanimated 4's `withClamp` modifier under the hood.
+   * See `clampMin` for a usage example.
    */
   clampMax?: number
 }
