@@ -1,20 +1,7 @@
 import type {
-  PerspectiveTransform,
-  RotateTransform,
-  RotateXTransform,
-  RotateYTransform,
-  RotateZTransform,
-  ScaleTransform,
-  ScaleXTransform,
-  ScaleYTransform,
-  TranslateXTransform,
-  TranslateYTransform,
-  SkewXTransform,
-  SkewYTransform,
   ImageStyle,
   TextStyle,
   ViewStyle,
-  
 } from 'react-native'
 import type {
   SharedValue,
@@ -24,18 +11,11 @@ import type {
   DerivedValue,
 } from 'react-native-reanimated'
 
-export type Transforms = PerspectiveTransform &
-  RotateTransform &
-  RotateXTransform &
-  RotateYTransform &
-  RotateZTransform &
-  ScaleTransform &
-  ScaleXTransform &
-  ScaleYTransform &
-  TranslateXTransform &
-  TranslateYTransform &
-  SkewXTransform &
-  SkewYTransform
+type Mutable<T> = T extends object ? { -readonly [P in keyof T]: T[P] } : never
+
+export type Transforms = Mutable<
+  Exclude<ViewStyle['transform'], string | void>[number]
+>
 
 export type MotiTranformProps = Partial<Transforms> &
   Pick<ViewStyle, 'transform'>

@@ -3,7 +3,6 @@ import type {
   usePresence as useFramerPresence,
 } from 'framer-motion'
 import { useEffect, useMemo } from 'react'
-import type { TransformsStyle } from 'react-native'
 import {
   useAnimatedStyle,
   useSharedValue,
@@ -51,7 +50,7 @@ const debug = (...args: any[]) => {
 
 const isColor = (styleKey: string) => {
   'worklet'
-  const keys = {
+  const keys: Record<string, boolean> = {
     backgroundColor: true,
     borderBottomColor: true,
     borderLeftColor: true,
@@ -67,10 +66,22 @@ const isColor = (styleKey: string) => {
   return Boolean(keys[styleKey])
 }
 
+const hasInlineOnDidAnimate = (
+  value: any
+): value is {
+  value: any
+  onDidAnimate: InlineOnDidAnimate<any>
+} => {
+  'worklet'
+
+  return typeof value === 'object' && value !== null && 'onDidAnimate' in value
+}
+
 const isTransform = (styleKey: string) => {
   'worklet'
 
   const transforms: Record<keyof Transforms, true> = {
+    matrix: true,
     perspective: true,
     rotate: true,
     rotateX: true,
@@ -85,7 +96,7 @@ const isTransform = (styleKey: string) => {
     skewY: true,
   }
 
-  return Boolean(transforms[styleKey])
+  return Boolean(transforms[styleKey as keyof Transforms])
 }
 
 function animationDelay<Animate>(
@@ -219,7 +230,7 @@ function animationConfig<Animate>(
       'deceleration',
       'velocityFactor',
       'reduceMotion',
-      'velocityFactor',
+      'rubberBandEffect',
     ]
     for (const configKey of configKeys) {
       const styleSpecificConfig = transition?.[key]?.[configKey]
@@ -395,9 +406,8 @@ export function useMotify<Animate>({
   )
 
   const style = useAnimatedStyle(() => {
-    const final = {
-      // initializing here fixes reanimated object.__defineProperty bug(?)
-      transform: [] as TransformsStyle['transform'],
+    const final: Record<string, any> & { transform?: Transforms[] } = {
+      transform: [],
     }
     const variantStyle: Animate & WithTransition = state?.__state?.value || {}
 
@@ -491,7 +501,7 @@ export function useMotify<Animate>({
 
       let inlineOnDidAnimate: InlineOnDidAnimate<any> | undefined
 
-      if (typeof value === 'object' && value && 'onDidAnimate' in value) {
+      if (hasInlineOnDidAnimate(value)) {
         inlineOnDidAnimate = value.onDidAnimate
         value = value.value
       }

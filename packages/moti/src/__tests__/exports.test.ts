@@ -36,6 +36,12 @@ describe('Moti public API exports', () => {
       expect(Array.isArray(Moti.colorKeys)).toBe(true)
       expect(Moti.colorKeys).toContain('backgroundColor')
       expect(Moti.colorKeys).toContain('color')
+      expect(Moti.colorKeys).toContain('shadowColor')
+    })
+
+    it('exports useReducedMotion (Reanimated 4)', () => {
+      expect(Moti.useReducedMotion).toBeDefined()
+      expect(typeof Moti.useReducedMotion).toBe('function')
     })
   })
 

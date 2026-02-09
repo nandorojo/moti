@@ -199,4 +199,74 @@ describe('useMotify', () => {
     )
     expect(result.current.style).toBeDefined()
   })
+
+  it('handles clampMin and clampMax transition config (Reanimated 4)', () => {
+    const { result } = renderHook(() =>
+      useMotify({
+        animate: { opacity: 1 } as any,
+        from: { opacity: 0 } as any,
+        transition: {
+          type: 'spring',
+          clampMin: 0,
+          clampMax: 1,
+        },
+      })
+    )
+    expect(result.current.style).toBeDefined()
+  })
+
+  it('handles clampMin only', () => {
+    const { result } = renderHook(() =>
+      useMotify({
+        animate: { opacity: 1 } as any,
+        transition: {
+          type: 'spring',
+          clampMin: 0,
+        },
+      })
+    )
+    expect(result.current.style).toBeDefined()
+  })
+
+  it('handles clampMax only', () => {
+    const { result } = renderHook(() =>
+      useMotify({
+        animate: { opacity: 1 } as any,
+        transition: {
+          type: 'timing',
+          clampMax: 1,
+        },
+      })
+    )
+    expect(result.current.style).toBeDefined()
+  })
+
+  it('handles energyThreshold spring config (Reanimated 4)', () => {
+    const { result } = renderHook(() =>
+      useMotify({
+        animate: { opacity: 1 } as any,
+        transition: {
+          type: 'spring',
+          energyThreshold: 6e-9,
+          stiffness: 900,
+          damping: 120,
+          mass: 4,
+        },
+      })
+    )
+    expect(result.current.style).toBeDefined()
+  })
+
+  it('handles overshootClamping spring config', () => {
+    const { result } = renderHook(() =>
+      useMotify({
+        animate: { opacity: 1 } as any,
+        transition: {
+          type: 'spring',
+          overshootClamping: true,
+        },
+      })
+    )
+    expect(result.current.style).toBeDefined()
+  })
 })

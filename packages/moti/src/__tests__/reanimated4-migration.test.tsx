@@ -260,7 +260,7 @@ describe('[STRICT] Source-level Reanimated 3→4 migration verification', () => 
 
       // Extract keys from isColor worklet
       const isColorMatch = useMotifySource.match(
-        /const isColor[\s\S]*?const keys\s*=\s*\{([\s\S]*?)\}/
+        /const isColor[\s\S]*?const keys[^=]*=\s*\{([\s\S]*?)\}/
       )
       expect(isColorMatch).not.toBeNull()
       const workletKeys = isColorMatch![1]
@@ -660,27 +660,177 @@ describe('[STRICT] No stale Reanimated 3 patterns in source files', () => {
     }
   )
 
+  it('use-motify.ts must not import TransformsStyle from react-native', () => {
+    const source = readSrc('core/use-motify.ts')
+    expect(source).not.toContain('TransformsStyle')
+  })
+
+  // Read package.json once for all package metadata tests
+  const pkg = require('../../package.json')
+
   it('package.json description references Reanimated 4', () => {
-    const pkg = JSON.parse(
-      fs.readFileSync(
-        path.join(__dirname, '../../package.json'),
-        'utf-8'
-      )
-    )
     expect(pkg.description).toContain('Reanimated 4')
     expect(pkg.description).not.toContain('Reanimated 2')
     expect(pkg.description).not.toContain('Reanimated 3')
   })
 
   it('package.json devDependencies uses reanimated ^4.0.0', () => {
-    const pkg = JSON.parse(
-      fs.readFileSync(
-        path.join(__dirname, '../../package.json'),
-        'utf-8'
-      )
-    )
     const reanimatedVersion = pkg.devDependencies['react-native-reanimated']
     expect(reanimatedVersion).toBeDefined()
     expect(reanimatedVersion).toMatch(/^\^4\./)
+  })
+})
+
+// ============================================================
+// Section 8: Improvements adopted from PR #389 (aleclarson)
+// ============================================================
+describe('[STRICT] Improvements from PR #389 cross-check', () => {
+  const useMotifySource = readSrc('core/use-motify.ts')
+  const typesSource = readSrc('core/types.ts')
+
+  describe('Transforms type derived from ViewStyle', () => {
+    it('Transforms type must be derived from ViewStyle transform', () => {
+      // PR #389 improved this to derive from ViewStyle['transform'] instead of
+      // individual imports like PerspectiveTransform, RotateTransform etc.
+      expect(typesSource).toContain("ViewStyle['transform']")
+    })
+
+    it('must not import individual transform types from react-native', () => {
+      expect(typesSource).not.toContain('PerspectiveTransform')
+      expect(typesSource).not.toContain('RotateTransform')
+      expect(typesSource).not.toContain('ScaleTransform')
+      expect(typesSource).not.toContain('TranslateXTransform')
+      expect(typesSource).not.toContain('SkewXTransform')
+    })
+
+    it('must export Mutable helper type used for Transforms', () => {
+      expect(typesSource).toContain('type Mutable<T>')
+    })
+  })
+
+  describe('isColor worklet type safety', () => {
+    it('isColor keys must use Record<string, boolean> type annotation', () => {
+      expect(useMotifySource).toMatch(
+        /const keys:\s*Record<string,\s*boolean>\s*=/
+      )
+    })
+  })
+
+  describe('hasInlineOnDidAnimate type guard', () => {
+    it('must define hasInlineOnDidAnimate helper function', () => {
+      expect(useMotifySource).toContain('const hasInlineOnDidAnimate')
+    })
+
+    it('hasInlineOnDidAnimate must be a proper type guard', () => {
+      // It should use type narrowing with 'value is' return type
+      expect(useMotifySource).toMatch(
+        /hasInlineOnDidAnimate[\s\S]*?:\s*value\s+is/
+      )
+    })
+
+    it('must use hasInlineOnDidAnimate in the animation loop', () => {
+      expect(useMotifySource).toContain('if (hasInlineOnDidAnimate(value))')
+    })
+  })
+
+  describe('isTransform must include matrix', () => {
+    it('isTransform must recognize matrix transform', () => {
+      const transformsMatch = useMotifySource.match(
+        /const isTransform[\s\S]*?const transforms[^=]*=\s*\{([\s\S]*?)\}/
+      )
+      expect(transformsMatch).not.toBeNull()
+      expect(transformsMatch![1]).toContain('matrix')
+    })
+  })
+
+  describe('decay config must include rubberBandEffect', () => {
+    it('withDecay configKeys must include rubberBandEffect', () => {
+      // PR #389 added rubberBandEffect as a new Reanimated 4 decay config option
+      expect(useMotifySource).toContain("'rubberBandEffect'")
+    })
+
+    it('withDecay configKeys must not have duplicate velocityFactor', () => {
+      // The original code had 'velocityFactor' listed twice in the decay config
+      const count = (useMotifySource.match(/'velocityFactor'/g) || []).length
+      expect(count).toBe(1)
+    })
+  })
+
+  describe('final object must use proper Record type', () => {
+    it('final must be typed as Record<string, any>', () => {
+      expect(useMotifySource).toMatch(
+        /const final:\s*Record<string,\s*any>\s*&\s*\{\s*transform\??\s*:\s*Transforms\[\]/
+      )
+    })
+  })
+})
+
+// ============================================================
+// Section 9: Example app configuration validation
+// ============================================================
+describe('[STRICT] Example apps must be updated for Reanimated 4', () => {
+  // __dirname is packages/moti/src/__tests__, go up 4 levels to repo root
+  const repoRoot = path.join(__dirname, '..', '..', '..', '..')
+
+  it('examples/sample/package.json uses reanimated ^4.0.0', () => {
+    const samplePkg = JSON.parse(
+      fs.readFileSync(
+        path.join(repoRoot, 'examples/sample/package.json'),
+        'utf-8'
+      )
+    )
+    const version = samplePkg.dependencies['react-native-reanimated']
+    expect(version).toBeDefined()
+    expect(version).toMatch(/\^4\./)
+  })
+
+  it('examples/with-next/package.json uses reanimated ^4.0.0', () => {
+    const nextPkg = JSON.parse(
+      fs.readFileSync(
+        path.join(repoRoot, 'examples/with-next/package.json'),
+        'utf-8'
+      )
+    )
+    const version = nextPkg.dependencies['react-native-reanimated']
+    expect(version).toBeDefined()
+    expect(version).toMatch(/\^4\./)
+  })
+
+  it('examples/sample/package.json uses moti >=0.30.0', () => {
+    const samplePkg = JSON.parse(
+      fs.readFileSync(
+        path.join(repoRoot, 'examples/sample/package.json'),
+        'utf-8'
+      )
+    )
+    const version = samplePkg.dependencies['moti']
+    expect(version).toBeDefined()
+    // Should be ^0.30.0 or higher
+    expect(version).toMatch(/\^0\.3[0-9]/)
+  })
+
+  it('examples/sample source files must not use deprecated Reanimated 3 APIs', () => {
+    const sampleSrcDir = path.join(repoRoot, 'examples/sample/src')
+    const files = fs.readdirSync(sampleSrcDir).filter((f: string) =>
+      f.endsWith('.tsx') || f.endsWith('.ts')
+    )
+    for (const file of files) {
+      const source = fs.readFileSync(path.join(sampleSrcDir, file), 'utf-8')
+      expect(source).not.toContain('Animated.SharedValue')
+      expect(source).not.toContain('restDisplacementThreshold')
+      expect(source).not.toContain('restSpeedThreshold')
+      expect(source).not.toContain('isReanimated3')
+    }
+  })
+
+  it('examples/with-next/App.tsx must not use deprecated Reanimated 3 APIs', () => {
+    const source = fs.readFileSync(
+      path.join(repoRoot, 'examples/with-next/App.tsx'),
+      'utf-8'
+    )
+    expect(source).not.toContain('Animated.SharedValue')
+    expect(source).not.toContain('restDisplacementThreshold')
+    expect(source).not.toContain('restSpeedThreshold')
+    expect(source).not.toContain('isReanimated3')
   })
 })
