@@ -3,7 +3,6 @@ import type {
   usePresence as useFramerPresence,
 } from 'framer-motion'
 import { useEffect, useMemo } from 'react'
-import type { TransformsStyle } from 'react-native'
 import {
   useAnimatedStyle,
   useSharedValue,
@@ -13,6 +12,7 @@ import {
   withDelay,
   withRepeat,
   withSequence,
+  withClamp,
   runOnJS,
   ReduceMotion,
 } from 'react-native-reanimated'
@@ -50,7 +50,7 @@ const debug = (...args: any[]) => {
 
 const isColor = (styleKey: string) => {
   'worklet'
-  const keys = {
+  const keys: Record<string, boolean> = {
     backgroundColor: true,
     borderBottomColor: true,
     borderLeftColor: true,
@@ -66,10 +66,22 @@ const isColor = (styleKey: string) => {
   return Boolean(keys[styleKey])
 }
 
+const hasInlineOnDidAnimate = (
+  value: any
+): value is {
+  value: any
+  onDidAnimate: InlineOnDidAnimate<any>
+} => {
+  'worklet'
+
+  return typeof value === 'object' && value !== null && 'onDidAnimate' in value
+}
+
 const isTransform = (styleKey: string) => {
   'worklet'
 
   const transforms: Record<keyof Transforms, true> = {
+    matrix: true,
     perspective: true,
     rotate: true,
     rotateX: true,
@@ -84,7 +96,7 @@ const isTransform = (styleKey: string) => {
     skewY: true,
   }
 
-  return Boolean(transforms[styleKey])
+  return Boolean(transforms[styleKey as keyof Transforms])
 }
 
 function animationDelay<Animate>(
@@ -110,14 +122,14 @@ function animationDelay<Animate>(
 const withSpringConfigKeys: (keyof WithSpringConfig)[] = [
   'stiffness',
   'overshootClamping',
-  'restDisplacementThreshold',
-  'restSpeedThreshold',
+  'energyThreshold',
   'velocity',
   'reduceMotion',
   'mass',
   'damping',
   'duration',
   'dampingRatio',
+  'clamp',
 ]
 
 function animationConfig<Animate>(
@@ -133,7 +145,7 @@ function animationConfig<Animate>(
   let animationType: Required<TransitionConfig>['type'] = 'spring'
   if (isColor(key) || key === 'opacity') animationType = 'timing'
 
-  const styleSpecificTransition = transition?.[key as any]
+  const styleSpecificTransition = (transition as any)?.[key]
 
   // say that we're looking at `width`
   // first, check if we have transition.width.type
@@ -165,7 +177,7 @@ function animationConfig<Animate>(
 
   // debug({ loop, key, repeatCount, animationType })
 
-  let config = {}
+  let config: Record<string, any> = {}
   let reduceMotion = ReduceMotion.System
   // so sad, but fix it later :(
   let animation = (...props: any): any => props
@@ -196,10 +208,10 @@ function animationConfig<Animate>(
     animation = withTiming
   } else if (animationType === 'spring') {
     animation = withSpring
-    config = {} as WithSpringConfig
+    config = {} as Record<string, any>
     for (const configKey of withSpringConfigKeys) {
-      const styleSpecificConfig = transition?.[key]?.[configKey]
-      const transitionConfigForKey = transition?.[configKey]
+      const styleSpecificConfig = (transition as any)?.[key]?.[configKey]
+      const transitionConfigForKey = (transition as any)?.[configKey]
       if (configKey === 'reduceMotion') {
         reduceMotion = transitionConfigForKey || styleSpecificConfig
       }
@@ -218,11 +230,11 @@ function animationConfig<Animate>(
       'deceleration',
       'velocityFactor',
       'reduceMotion',
-      'velocityFactor',
+      'rubberBandEffect',
     ]
     for (const configKey of configKeys) {
-      const styleSpecificConfig = transition?.[key]?.[configKey]
-      const transitionConfigForKey = transition?.[configKey]
+      const styleSpecificConfig = (transition as any)?.[key]?.[configKey]
+      const transitionConfigForKey = (transition as any)?.[configKey]
       if (configKey === 'reduceMotion') {
         reduceMotion = transitionConfigForKey || styleSpecificConfig
       }
@@ -238,6 +250,13 @@ function animationConfig<Animate>(
     repeatCount = 0
   }
 
+  // extract clamp config for withClamp (Reanimated 4)
+  const clampMin =
+    styleSpecificTransition?.clampMin ?? transition?.clampMin
+  const clampMax =
+    styleSpecificTransition?.clampMax ?? transition?.clampMax
+  const shouldClamp = clampMin != null || clampMax != null
+
   return {
     animation,
     config,
@@ -245,6 +264,9 @@ function animationConfig<Animate>(
     repeatReverse,
     repeatCount,
     shouldRepeat: !!repeatCount,
+    shouldClamp,
+    clampMin,
+    clampMax,
   }
 }
 
@@ -384,9 +406,8 @@ export function useMotify<Animate>({
   )
 
   const style = useAnimatedStyle(() => {
-    const final = {
-      // initializing here fixes reanimated object.__defineProperty bug(?)
-      transform: [] as TransformsStyle['transform'],
+    const final: Record<string, any> & { transform?: Transforms[] } = {
+      transform: [],
     }
     const variantStyle: Animate & WithTransition = state?.__state?.value || {}
 
@@ -476,11 +497,11 @@ export function useMotify<Animate>({
 
     // need to use forEach to work with Hermes...https://github.com/nandorojo/moti/issues/214#issuecomment-1399055535
     Object.keys(mergedStyles as any).forEach((key) => {
-      let value = mergedStyles[key]
+      let value = (mergedStyles as any)[key]
 
       let inlineOnDidAnimate: InlineOnDidAnimate<any> | undefined
 
-      if (typeof value === 'object' && value && 'onDidAnimate' in value) {
+      if (hasInlineOnDidAnimate(value)) {
         inlineOnDidAnimate = value.onDidAnimate
         value = value.value
       }
@@ -492,6 +513,9 @@ export function useMotify<Animate>({
         shouldRepeat,
         repeatCount,
         repeatReverse,
+        shouldClamp,
+        clampMin,
+        clampMax,
       } = animationConfig(key, transition)
 
       const callback: (
@@ -575,8 +599,8 @@ export function useMotify<Animate>({
                 transform[transformKey] = finalValue
               }
             } else {
-              if (transition?.[transformKey]?.delay != null) {
-                delayMs = transition?.[transformKey]?.delay
+              if ((transition as any)?.[transformKey]?.delay != null) {
+                delayMs = (transition as any)?.[transformKey]?.delay
               }
 
               let configKey = transformKey
@@ -594,9 +618,18 @@ export function useMotify<Animate>({
                 shouldRepeat,
                 repeatCount,
                 repeatReverse,
+                shouldClamp: transformShouldClamp,
+                clampMin: transformClampMin,
+                clampMax: transformClampMax,
               } = animationConfig(configKey, transition)
 
               let finalValue = animation(transformValue, config, callback)
+              if (transformShouldClamp) {
+                finalValue = withClamp(
+                  { min: transformClampMin, max: transformClampMax },
+                  finalValue
+                )
+              }
               if (shouldRepeat) {
                 finalValue = withRepeat(
                   finalValue,
@@ -652,7 +685,7 @@ export function useMotify<Animate>({
           final['transform'] = final['transform'] || []
 
           if (sequence.length) {
-            const transform = {}
+            const transform: Record<string, any> = {}
 
             transform[key] = finalValue
 
@@ -669,12 +702,18 @@ export function useMotify<Animate>({
       } else if (isTransform(key)) {
         final['transform'] = final['transform'] || []
 
-        if (transition?.[key]?.delay != null) {
-          delayMs = transition?.[key]?.delay
+        if ((transition as any)?.[key]?.delay != null) {
+          delayMs = (transition as any)?.[key]?.delay
         }
 
-        const transform = {}
+        const transform: Record<string, any> = {}
         let finalValue = animation(value, config, callback)
+        if (shouldClamp) {
+          finalValue = withClamp(
+            { min: clampMin, max: clampMax },
+            finalValue
+          )
+        }
         if (shouldRepeat) {
           finalValue = withRepeat(
             finalValue,
@@ -720,6 +759,12 @@ export function useMotify<Animate>({
         }
       } else {
         let finalValue = animation(value, config, callback)
+        if (shouldClamp) {
+          finalValue = withClamp(
+            { min: clampMin, max: clampMax },
+            finalValue
+          )
+        }
         if (shouldRepeat) {
           finalValue = withRepeat(
             finalValue,

@@ -1,20 +1,7 @@
 import type {
-  PerspectiveTransform,
-  RotateTransform,
-  RotateXTransform,
-  RotateYTransform,
-  RotateZTransform,
-  ScaleTransform,
-  ScaleXTransform,
-  ScaleYTransform,
-  TranslateXTransform,
-  TranslateYTransform,
-  SkewXTransform,
-  SkewYTransform,
   ImageStyle,
   TextStyle,
   ViewStyle,
-  
 } from 'react-native'
 import type {
   SharedValue,
@@ -24,18 +11,11 @@ import type {
   DerivedValue,
 } from 'react-native-reanimated'
 
-export type Transforms = PerspectiveTransform &
-  RotateTransform &
-  RotateXTransform &
-  RotateYTransform &
-  RotateZTransform &
-  ScaleTransform &
-  ScaleXTransform &
-  ScaleYTransform &
-  TranslateXTransform &
-  TranslateYTransform &
-  SkewXTransform &
-  SkewYTransform
+type Mutable<T> = T extends object ? { -readonly [P in keyof T]: T[P] } : never
+
+export type Transforms = Mutable<
+  Exclude<ViewStyle['transform'], string | void>[number]
+>
 
 export type MotiTranformProps = Partial<Transforms> &
   Pick<ViewStyle, 'transform'>
@@ -47,6 +27,30 @@ export type TransitionConfigWithoutRepeats = (
   | { type: 'no-animation' }
 ) & {
   delay?: number
+  /**
+   * Set the minimum bound for the animated value.
+   *
+   * Uses Reanimated 4's `withClamp` modifier under the hood.
+   *
+   * ```tsx
+   * <MotiView
+   *   animate={{ translateX: 100 }}
+   *   transition={{
+   *     type: 'spring',
+   *     clampMin: 0,
+   *     clampMax: 200,
+   *   }}
+   * />
+   * ```
+   */
+  clampMin?: number
+  /**
+   * Set the maximum bound for the animated value.
+   *
+   * Uses Reanimated 4's `withClamp` modifier under the hood.
+   * See `clampMin` for a usage example.
+   */
+  clampMax?: number
 }
 
 export type TransitionConfig = TransitionConfigWithoutRepeats & {
@@ -205,7 +209,7 @@ export type MotiAnimationProp<Animate> = MotiProps<Animate>['animate']
 export type MotiFromProp<Animate> = MotiProps<Animate>['from']
 export type MotiExitProp<Animate> = MotiProps<Animate>['exit']
 
-type OrDerivedValue<T> = T | DerivedValue<T>
+type OrDerivedValue<T> = T | DerivedValue<T> | Readonly<Omit<SharedValue<T>, 'set'>>
 
 type FallbackAnimateProp = StyleValueWithReplacedTransforms<
   ImageStyle & TextStyle & ViewStyle

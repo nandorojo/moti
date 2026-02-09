@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react'
 import type { MotiPressableInteractionState } from './types'
-import type Animated from 'react-native-reanimated'
+import type { SharedValue } from 'react-native-reanimated'
 
 export const INTERACTION_CONTAINER_ID = '__INTERACTION_CONTAINER_ID' as const
 
@@ -11,7 +11,7 @@ export interface MotiPressableInteractionIds {
 export type MotiPressableContext = {
   containers: Record<
     MotiPressableInteractionIds['id'] | typeof INTERACTION_CONTAINER_ID,
-    Animated.SharedValue<MotiPressableInteractionState>
+    SharedValue<MotiPressableInteractionState>
   >
 }
 

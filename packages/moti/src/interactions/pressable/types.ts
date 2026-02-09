@@ -1,7 +1,6 @@
 import type { ComponentProps } from 'react'
 import type { ViewStyle, Insets, PressableProps } from 'react-native'
-import type Animated from 'react-native-reanimated'
-import { DerivedValue } from 'react-native-reanimated'
+import type { SharedValue, DerivedValue } from 'react-native-reanimated'
 
 import type { MotiView } from '../../components'
 import type { MotiAnimationProp, MotiTransition } from '../../core'
@@ -94,12 +93,12 @@ export type MotiPressableProps = {
    * (Optional) a custom shared value to track the `pressed` state.
    * This lets you get access to the pressed state from outside of the component in a controlled fashion.
    */
-  pressedValue?: Animated.SharedValue<boolean>
+  pressedValue?: SharedValue<boolean>
   /*
    * (Optional) a custom shared value to track the `pressed` state.
    * This lets you get access to the pressed state from outside of the component in a controlled fashion.
    */
-  hoveredValue?: Animated.SharedValue<boolean>
+  hoveredValue?: SharedValue<boolean>
   /**
    * `onLayout` for the container component.
    */

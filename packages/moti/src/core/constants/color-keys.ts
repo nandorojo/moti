@@ -8,4 +8,5 @@ export const colorKeys = [
   'borderStartColor',
   'borderTopColor',
   'color',
+  'shadowColor',
 ]
