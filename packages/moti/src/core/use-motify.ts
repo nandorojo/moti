@@ -110,14 +110,14 @@ function animationDelay<Animate>(
 const withSpringConfigKeys: (keyof WithSpringConfig)[] = [
   'stiffness',
   'overshootClamping',
-  'restDisplacementThreshold',
-  'restSpeedThreshold',
+  'energyThreshold',
   'velocity',
   'reduceMotion',
   'mass',
   'damping',
   'duration',
   'dampingRatio',
+  'clamp',
 ]
 
 function animationConfig<Animate>(

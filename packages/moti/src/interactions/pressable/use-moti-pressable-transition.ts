@@ -1,6 +1,6 @@
 import type { MotiPressableInteractionState } from './types'
-import { SharedValue, useDerivedValue } from 'react-native-reanimated'
-import type Animated from 'react-native-reanimated'
+import type { SharedValue } from 'react-native-reanimated'
+import { useDerivedValue } from 'react-native-reanimated'
 import { MotiPressableInteractionIds, useMotiPressableContext } from './context'
 import { useFactory } from './use-validate-factory-or-id'
 import type { MotiTransition } from '../../core'
@@ -78,7 +78,7 @@ export function useMotiPressableTransition(
   factoryOrId: Factory<MotiTransition> | MotiPressableInteractionIds['id'],
   maybeFactoryOrDeps?: Factory<MotiTransition> | Deps,
   maybeDeps?: Deps
-): Readonly<Animated.SharedValue<MotiTransition>> {
+): Readonly<SharedValue<MotiTransition>> {
   const context = useMotiPressableContext()
 
   const { factory, id, deps = [] } = useFactory<Factory<MotiTransition>>(
