@@ -37,16 +37,33 @@ import {
   Text as RText,
   Image as RImage,
   ScrollView as RScrollView,
-  SafeAreaView as RSafeAreaView,
 } from 'react-native'
 
 export const View = motify(RView)()
 export const Text = motify(RText)()
 export const Image = motify(RImage)()
 export const ScrollView = motify(RScrollView)()
-export const SafeAreaView = motify(RSafeAreaView)()
 ```
 
 That should be all you need for any custom usage.
+
+## Animating `SafeAreaView`
+
+Moti doesn't ship a `SafeAreaView` primitive. React Native's own `SafeAreaView` is deprecated, and the project [recommends using `react-native-safe-area-context`](https://github.com/th3rdwave/react-native-safe-area-context) instead.
+
+You can create your own animated version the same way Moti builds its own primitives:
+
+```tsx
+import { motify } from 'moti'
+import { SafeAreaView } from 'react-native-safe-area-context'
+
+export const MotiSafeAreaView = motify(SafeAreaView)()
+```
+
+Install the dependency first if you haven't already:
+
+```bash
+yarn add react-native-safe-area-context
+```
 
 - Fernando Rojo
