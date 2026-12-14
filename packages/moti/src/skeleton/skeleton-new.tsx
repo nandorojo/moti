@@ -118,7 +118,7 @@ const AnimatedGradient = React.memo(
     return (
       <MotiView
         style={[
-          StyleSheet.absoluteFillObject,
+          StyleSheet.absoluteFill,
           useAnimatedStyle(
             () => ({
               width: measuredWidthSv.value * backgroundSize,
@@ -162,7 +162,7 @@ const AnimatedGradient = React.memo(
             x: 1,
             y: 1,
           }}
-          style={StyleSheet.absoluteFillObject}
+          style={StyleSheet.absoluteFill}
         />
       </MotiView>
     )

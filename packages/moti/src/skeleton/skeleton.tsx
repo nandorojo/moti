@@ -126,7 +126,7 @@ const AnimatedGradient = React.memo(
   }) {
     return (
       <MotiView
-        style={StyleSheet.absoluteFillObject}
+        style={StyleSheet.absoluteFill}
         from={{ opacity: 0 }}
         transition={{
           type: 'timing',
@@ -142,7 +142,7 @@ const AnimatedGradient = React.memo(
       >
         <MotiView
           style={[
-            StyleSheet.absoluteFillObject,
+            StyleSheet.absoluteFill,
             {
               width: measuredWidth * backgroundSize,
             },
@@ -175,7 +175,7 @@ const AnimatedGradient = React.memo(
               x: 1,
               y: 1,
             }}
-            style={StyleSheet.absoluteFillObject}
+            style={StyleSheet.absoluteFill}
           />
         </MotiView>
       </MotiView>
